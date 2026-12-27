@@ -1,0 +1,20 @@
+{
+ "id": "/",
+ "name": "Javiality",
+ "short_name": "Javiality",
+ "description": "An original free-roam VR shooter.",
+ "start_url": "/?app=1",
+ "scope": "/",
+ "display": "standalone",
+ "orientation": "landscape",
+ "background_color": "#12131d",
+ "theme_color": "#12131d",
+ "icons": [
+  {
+   "src": "/icon.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  }
+ ]
+}
