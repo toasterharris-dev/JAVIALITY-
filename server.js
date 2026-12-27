@@ -1,10 +1,10 @@
 // Javiality server: hosts the game in public/ and links players. Run: npm install && npm start
 const http=require('http'),fs=require('fs'),path=require('path'),zlib=require('zlib'),{WebSocketServer}=require('ws');
 // Every file in public/ is read once at start, compressed, and served from memory.
-const TYPES={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.json':'application/json','.png':'image/png'},FILES={},DIR=path.join(__dirname,'public');
+const TYPES={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.json':'application/json','.png':'image/png','.glb':'model/gltf-binary'},FILES={},DIR=path.join(__dirname,'public');
 for(const f of fs.readdirSync(DIR)){const b=fs.readFileSync(path.join(DIR,f)),t=TYPES[path.extname(f)];if(t)FILES['/'+f]={t,b,z:t.startsWith('image')?null:zlib.gzipSync(b)}}
 FILES['/']=FILES['/index.html'];FILES['/.well-known/assetlinks.json']={t:TYPES['.json'],b:process.env.ASSETLINKS||'[]'};
-const srv=http.createServer((q,r)=>{const f=FILES[q.url.split('?')[0]];if(!f)return r.writeHead(404).end('Not found');const z=f.z&&/gzip/.test(q.headers['accept-encoding']||''),h={'content-type':f.t,'cache-control':'no-cache'};if(z)h['content-encoding']='gzip';r.writeHead(200,h).end(z?f.z:f.b)});
+const srv=http.createServer((q,r)=>{const f=FILES[q.url.split('?')[0]];if(!f)return r.writeHead(404).end('Not found');const z=f.z&&/gzip/.test(q.headers['accept-encoding']||''),h={'content-type':f.t,'cache-control':f.t.startsWith('model')?'public,max-age=86400':'no-cache'};if(z)h['content-encoding']='gzip';r.writeHead(200,h).end(z?f.z:f.b)});
 const wss=new WebSocketServer({server:srv,path:'/ws',maxPayload:32768}),rooms=new Map;let n=1;
 const dirty=new Set,leave=(s,k)=>{const m=rooms.get(k);if(m&&m.delete(s)){dirty.add(k);if(!m.size)rooms.delete(k)}s.rooms.delete(k)};
 wss.on('connection',s=>{s.id='p'+(n++)+Math.random().toString(36).slice(2,6);s.rooms=new Set;s.send(JSON.stringify({id:s.id}));
