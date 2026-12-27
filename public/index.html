@@ -183,13 +183,10 @@ function buildWorld(){
   for(const[a,b,w,h]of[[0,139,380,1],[0,170,84,1],[110,170,152,1],[284,170,96,1],[0,341,84,1],[110,341,152,1],[284,341,96,1],[0,372,380,1]])B(a,b,w,h,-.01,.1,K.con,4,{ghost:1});
   // the yard keeps its back wall, with a gap to drive through. The rest of the city is in world.js
   for(const[x,y,w,h]of[[-3,500,181,3],[222,500,161,3]])B(x,y,w,h,-.3,4,K.brick2,1);let q=7;const rr=()=>(q=(q*16807)%2147483647)/2147483647;
-  // The Dip: sunken court
-  const D=-1.6;for(const[x,y,w,h]of[[126,190,100,132],[226,190,20,94],[226,296,20,26]])B(x,y,w,h,D-.3,D,K.court,4);
+  // The Dip: a night market in a sunken pit (market.js)
+  const D=-1.6;buildMarket(D);
   B(125,189,122,1,D-.3,0,K.con,4);B(125,322,122,1,D-.3,0,K.con,4);B(125,190,1,132,D-.3,0,K.con,4);B(246,190,1,94,D-.3,0,K.con,4);B(246,296,1,26,D-.3,0,K.con,4);B(246,284,1,12,-.5,-.3,K.con,4);
   stairs(126,248,11,16,'x',0,D,D,K.con);stairs(178,190,16,11,'y',0,D,D,K.con);stairs(235,240,11,16,'x',D,0,D,K.con);stairs(178,311,16,11,'y',D,0,D,K.con);
-  const cl=(x,y,w,h)=>B(x,y,w,h,D,D+.012,K.line,0,{ghost:1});cl(137,255.7,98,.4);cl(140,208,92,.4);cl(140,303,92,.4);cl(140,208,.4,95);cl(232,208,.4,95);cl(170,232,32,.4);cl(170,279,32,.4);cl(170,208,.4,24);cl(202,208,.4,24);cl(170,279,.4,24);cl(202,279,.4,24);for(let a=0;a<28;a++){const t=a/28*TAU;cl(186+Math.cos(t)*12,255.7+Math.sin(t)*12,1.6,.5)}
-  for(const[y,s]of[[206,1],[305,-1]]){const x=WX(186),z=WZ(y);W.lathe([[.1,D],[.08,D+3.4]],10,K.steel,0,0,[x,0,z]);solid(x-.1,D,z-.1,x+.1,D+3.4,z+.1);W.box(x-.9,D+2.8,z+s*.5-.03,x+.9,D+3.9,z+s*.5+.03,K.white);W.box(x-.05,D+3.3,Math.min(z,z+s*.5),x+.05,D+3.4,Math.max(z,z+s*.5),K.steel);for(let a=0;a<14;a++){const t=a/14*TAU,X=x+Math.cos(t)*.23,Z=z+s*.8+Math.sin(t)*.23;W.box(X-.03,D+3,Z-.03,X+.03,D+3.03,Z+.03,K.red,0,.4)}}
-  for(const[x,y,w,h,t]of[[152,222,8,4,1.1],[212,232,5,9,1.1],[150,282,5,9,1.1],[208,288,9,4,1.1],[182,240,8,4,.9]])B(x,y,w,h,D,D+t,K.con,4);
   // flooded tunnel
   const T=-4.4;B(266,88,14,326,T-.3,T,K.con,4);B(226,284,40,12,T-.3,T,K.con,4);
   B(265,88,1,196,T,-.3,K.brick,1);B(265,296,1,118,T,-.3,K.brick,1);B(280,88,1,326,T,-.3,K.brick,1);B(264,284,2,12,-1.9,-.3,K.brick,1);
@@ -290,7 +287,7 @@ function buildWorld(){
   for(const d of DEALERS.slice(0,7))R.lights.push({p:[d.p[0]-Math.sin(d.yaw)*1.4,2.6,d.p[2]-Math.cos(d.yaw)*1.4],r:6,c:[.5,.16,.12]});
   const M0=W;buildOuter(auto);W=M0;return W.done()}
 
-</script><script src="gltf.js"></script><script src="guns.js"></script><script src="people.js"></script><script src="human.js"></script><script src="world.js"></script><script src="ragdoll.js"></script><script>
+</script><script src="gltf.js"></script><script src="guns.js"></script><script src="people.js"></script><script src="human.js"></script><script src="world.js"></script><script src="market.js"></script><script src="ragdoll.js"></script><script>
 'use strict';
 // Player models: grey mannequin, every limb a named part. The same meshes are used to draw and to detect hits.
 const PARTS=['Head','Neck','Chest','Hips','L upper arm','L forearm','L hand','R upper arm','R forearm','R hand','L thigh','L shin','L foot','R thigh','R shin','R foot'];
