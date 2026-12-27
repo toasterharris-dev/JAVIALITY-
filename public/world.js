@@ -107,6 +107,7 @@ function buildOuter(auto){
   for(let x=-560;x<960;x+=105)for(const y of[-164,674])if(!inAny(VR,x,y))lampAt(x,y);for(let x=-570;x<960;x+=105)for(const y of[176,336])if((x<-20||x>400)&&!inAny(VR,x,y))lampAt(x,y);
   for(let y=-430;y<940;y+=110)for(const x of[-153,533])if(!inAny(HR,x,y))lampAt(x,y);
   for(let y=-380;y<940;y+=110)for(const x of[-196,576])if(!inAny(HR,x,y))tree(x,y,.95);
+  dressCity(chunk);
   // ---- new safes, traders and cash machines stand against these walls
   for(const[x,y]of[[-540,-394],[630,-3],[-350,177],[60,803],[661.8,14],[-300,222]])light(x,y,2.8,7,[1,.8,.55],1.3);
 }
