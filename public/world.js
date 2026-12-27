@@ -39,9 +39,9 @@ function buildOuter(auto){
   const HR=[[-640,-500,1020,-456],[-596,-200,976,-170],[-596,140,0,170],[380,140,976,170],[-596,342,0,372],[380,342,976,372],[-596,680,976,710],[-640,956,1020,1000]];
   const VR=[[-640,-456,-596,956],[976,-456,1020,956],[-190,-456,-160,956],[540,-456,570,956],[-420,-170,-394,680],[760,-170,786,680],[175,-456,201,-200],[175,710,201,956]];
   for(const r of HR)slab(...r,.02,K.asph,3);for(const v of VR)for(const r of cut([v],HR))slab(...r,.02,K.asph,3);
-  const inAny=(l,x,y)=>l.some(r=>x>r[0]-3&&x<r[2]+3&&y>r[1]-3&&y<r[3]+3);
-  for(const r of HR){const y=(r[1]+r[3])/2,big=r[3]-r[1]>40;for(let x=r[0]+6;x<r[2]-10;x+=26)if(!inAny(VR,x+5,y))G(x,y-.5,11,1,.02,.036,K.yel);if(big)for(const o of[-19,19])for(let x=r[0]+20;x<r[2]-60;x+=60)G(x,y+o,60,.7,.02,.036,K.white)}
-  for(const r of VR){const x=(r[0]+r[2])/2,big=r[2]-r[0]>40;for(let y=r[1]+6;y<r[3]-10;y+=26)if(!inAny(HR,x,y+5))G(x-.5,y,1,11,.02,.036,K.yel);if(big)for(const o of[-19,19])for(let y=r[1]+4;y<r[3]-60;y+=60)G(x+o,y,.7,60,.02,.036,K.white)}
+  const inAny=(l,x,y,g=3)=>l.some(r=>x>r[0]-g&&x<r[2]+g&&y>r[1]-g&&y<r[3]+g);
+  for(const r of HR){const y=(r[1]+r[3])/2,big=r[3]-r[1]>40;for(let x=r[0]+6;x<r[2]-10;x+=26)if(!inAny(VR,x+5,y,16))G(x,y-.5,11,1,.02,.036,K.yel);if(big)for(const o of[-19,19])for(let x=r[0]+20;x<r[2]-60;x+=60)G(x,y+o,60,.7,.02,.036,K.white)}
+  for(const r of VR){const x=(r[0]+r[2])/2,big=r[2]-r[0]>40;for(let y=r[1]+6;y<r[3]-10;y+=26)if(!inAny(HR,x,y+5,16))G(x-.5,y,1,11,.02,.036,K.yel);if(big)for(const o of[-19,19])for(let y=r[1]+4;y<r[3]-60;y+=60)G(x+o,y,.7,60,.02,.036,K.white)}
   for(const v of VR.slice(2,4))for(const h of HR.slice(1,7))for(let i=0;i<7;i++){if(v[2]>h[0]&&v[0]<h[2]){G(v[0]+2+i*4,h[1]-9,2,7,.02,.036,K.white);G(v[0]+2+i*4,h[3]+2,2,7,.02,.036,K.white)}}
   // ---- blocks
   const cb=.12,blk=(x,y,w,h,k,m,t=cb)=>slab(x,y,x+w,y+h,t,k,m);
