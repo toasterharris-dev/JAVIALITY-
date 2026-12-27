@@ -17,12 +17,14 @@ function rayWorld(o,d,max){let best=max,hit=null;const test=b=>{let t0=0,t1=best
 // ---------- drawing chunks: 72 m squares, skipped when far away or behind you ----------
 const CHK=new Map,CU=240;
 // small things live in a second mesh per square that is only drawn up close
-function chunk(px,py,small){const k=(small?'s':'')+Math.floor(px/CU)+','+Math.floor(py/CU);let m=CHK.get(k);if(!m){CHK.set(k,m=new Mesh);m.far=small?150:340}return m}
+function chunk(px,py,small){const k=(small?'s':'')+Math.floor(px/CU)+','+Math.floor(py/CU);let m=CHK.get(k);if(!m){CHK.set(k,m=new Mesh);m.far=small?95:340}return m}
 let CHL=[];
 function finishChunks(){CHL=[...CHK.values()].filter(m=>m.v&&m.v.length).map(m=>{m.done();return boxOf(m)});CHK.clear()}
+// the old town is built as one piece; cut it into squares so only what is in view gets drawn
+function splitWorld(m,size=26){const P=new Map,d=m.data;for(let o=0;o<d.length;o+=33){const k=Math.floor((d[o]+d[o+11]+d[o+22])/3/size)+','+Math.floor((d[o+2]+d[o+13]+d[o+24])/3/size);let l=P.get(k);if(!l)P.set(k,l=[]);l.push(o)}for(const l of P.values()){const q=new Mesh;q.v=[];for(const o of l)for(let i=0;i<33;i++)q.v.push(d[o+i]);q.done();CHL.push(boxOf(q))}}
 function boxOf(m){let a=1e9,b=1e9,c0=-1e9,d=-1e9;for(let i=0;i<m.tris.length;i+=3){a=Math.min(a,m.tris[i]);c0=Math.max(c0,m.tris[i]);b=Math.min(b,m.tris[i+2]);d=Math.max(d,m.tris[i+2])}return{m,far:m.far||340,x0:a,z0:b,x1:c0,z1:d}}
 // f: which way you look, flat. Chunks close by are always drawn because their shadows reach you
-function drawWorld(E,f){for(const q of CHL){const nx=clamp(E[0],q.x0,q.x1)-E[0],nz=clamp(E[2],q.z0,q.z1)-E[2],d=Math.hypot(nx,nz);if(d>q.far)continue;if(d>50&&f){let v=false;for(const x of[q.x0,q.x1])for(const z of[q.z0,q.z1]){const a=x-E[0],b=z-E[2];if(a*f[0]+b*f[1]>-.25*Math.hypot(a,b)){v=true}}if(!v)continue}draw(q.m,MS.ident)}}
+function drawWorld(E,f){for(const q of CHL){const nx=clamp(E[0],q.x0,q.x1)-E[0],nz=clamp(E[2],q.z0,q.z1)-E[2],d=Math.hypot(nx,nz);if(d>q.far)continue;if(d>30&&f){let v=false;for(const x of[q.x0,q.x1])for(const z of[q.z0,q.z1]){const a=x-E[0],b=z-E[2];if(a*f[0]+b*f[1]>-.25*Math.hypot(a,b)){v=true}}if(!v)continue}draw(q.m,MS.ident)}}
 
 // ---------- the city around the old town ----------
 const CITY={x0:-660,y0:-520,x1:1040,y1:1020};
@@ -32,7 +34,7 @@ function buildOuter(auto){
   const cut=(rs,hs)=>{for(const h of hs){const o=[];for(const r of rs){if(h[0]>=r[2]||h[2]<=r[0]||h[1]>=r[3]||h[3]<=r[1]){o.push(r);continue}const x0=Math.max(r[0],h[0]),x1=Math.min(r[2],h[2]);if(r[0]<h[0])o.push([r[0],r[1],h[0],r[3]]);if(r[2]>h[2])o.push([h[2],r[1],r[2],r[3]]);if(r[1]<h[1])o.push([x0,r[1],x1,h[1]]);if(r[3]>h[3])o.push([x0,h[3],x1,r[3]])}rs=o}return rs};
   // one collision box, many drawn pieces
   const slab=(x0,y0,x1,y1,h,k,m)=>{solid(WX(x0),-.6,WZ(y0),WX(x1),h,WZ(y1),'stone');for(let i=Math.floor(x0/CU);i*CU<x1;i++)for(let j=Math.floor(y0/CU);j*CU<y1;j++){const a=Math.max(x0,i*CU),b=Math.max(y0,j*CU),c0=Math.min(x1,i*CU+CU),d=Math.min(y1,j*CU+CU);if(c0-a>.01&&d-b>.01)G(a,b,c0-a,d-b,h-.4,h,k,m)}};
-  const grass=c(0x4f5c34),dirt=c(0x7a6248),pave=c(0x82808a),lot=c(0x46474f);
+  const grass=c(0x3f4a2c),dirt=c(0x7a6248),pave=c(0x82808a),lot=c(0x46474f);
   // ---- roads
   const HR=[[-640,-500,1020,-456],[-596,-200,976,-170],[-596,140,0,170],[380,140,976,170],[-596,342,0,372],[380,342,976,372],[-596,680,976,710],[-640,956,1020,1000]];
   const VR=[[-640,-456,-596,956],[976,-456,1020,956],[-190,-456,-160,956],[540,-456,570,956],[-420,-170,-394,680],[760,-170,786,680],[175,-456,201,-200],[175,710,201,956]];
@@ -57,8 +59,8 @@ function buildOuter(auto){
   const bld=(x,y,w,h,H,k,o={})=>{O(x,y,w,h,0,H,k,2);G(x-.8,y-.8,w+1.6,h+1.6,H,H+.45,K.con,4);G(x-.5,y-.5,w+1,h+1,3.3,3.55,c(0xa39a96),4);for(let i=1;i*5.4+3.4<H-1;i++)if(i%2)G(x-.35,y-.35,w+.7,h+.7,3.4+i*5.4-.08,3.4+i*5.4+.08,c(0xa39a96),4);
     if(!o.plain){const kk=pick([c(0x2f3138),c(0x3b3a38),c(0x47372f)]);G(x-.3,y-.3,w+.6,h+.6,.1,3.3,kk,4);const n=Math.max(2,w/16|0),m=Math.max(2,h/16|0);for(let i=0;i<n;i++)for(const s of[y-.5,y+h+.3])G(x+2+i*(w-4)/n,s,(w-4)/n-2.4,.2,.5,2.8,glass,15);for(let i=0;i<m;i++)for(const s of[x-.5,x+w+.3])G(s,y+2+i*(h-4)/m,.2,(h-4)/m-2.4,.5,2.8,glass,15);
       if(rr()<.7){const s=rr()<.5,kk2=pick([K.red,K.teal,K.och,K.blue]);for(let i=0;i<3;i++)G(x+6+i*5,s?y-5:y+h,5,5,2.95,3.05,i%2?K.white:kk2)}}
-    for(let i=0;i<1+(w*h/1800|0);i++)G(x+rr(4,w-10),y+rr(4,h-8),rr(4,8),rr(3,6),H+.45,H+rr(1.2,2.4),c(0x9a9a9c));if(H>16&&rr()<.5){W.lathe([[.06,H],[.03,H+5]],6,K.steel,0,0,[WX(x+w/2),0,WZ(y+h/2)])}};
-  const tree=(px,py,s=1)=>{W=chunk(px,py,1);const x=WX(px),z=WZ(py),leaf=[c(0x5d7a35),c(0x4c6b30),c(0x6f8a3d)];W.lathe([[.17*s,0],[.11*s,1.4*s],[.05*s,3*s]],6,c(0x5a4634),8,0,[x,0,z]);solid(x-.14,0,z-.14,x+.14,2.4*s,z+.14,'wood');for(let i=0;i<4;i++){const a=rr(TAU),o=i?.8*s:0,r=rr(.95,1.35)*s,cx=x+Math.cos(a)*o,cy=2.9*s+rr(1.2)*s,cz=z+Math.sin(a)*o,j=rr(9);W.surf(7,5,(u,v)=>{const A=u*TAU,t=clamp(v,0,1)*Math.PI,b=r*(1+.2*Math.sin(A*3+j+t*4));return[cx+Math.cos(A)*Math.sin(t)*b,cy+Math.cos(t)*b*.8,cz+Math.sin(A)*Math.sin(t)*b]},leaf[i%3],12)}};
+    for(let i=0;i<1+(w*h/1800|0);i++)G(x+rr(4,w-10),y+rr(4,h-8),rr(4,8),rr(3,6),H+.45,H+rr(1.2,2.4),c(0x9a9a9c));if(!o.plain)dressBuilding(x,y,w,h,H,(a,b)=>chunk(a,b,1));W=chunk(x+w/2,y+h/2);if(H>16&&rr()<.5){W.lathe([[.06,H],[.03,H+5]],6,K.steel,0,0,[WX(x+w/2),0,WZ(y+h/2)])}};
+  const tree=(px,py,s=1)=>{W=chunk(px,py,1);const x=WX(px),z=WZ(py),leaf=[c(0x5d7a35),c(0x4c6b30),c(0x6f8a3d)];W.lathe([[.17*s,0],[.11*s,1.4*s],[.05*s,3*s]],6,c(0x5a4634),8,0,[x,0,z]);solid(x-.14,0,z-.14,x+.14,2.4*s,z+.14,'wood');for(let i=0;i<4;i++){rr();rr();rr();rr()}crown(x,z,s,px)};
   const lampAt=(x,y,k,h)=>{W=chunk(x,y,1);lamp(x,y,k,h)},signAt=(t,x,y,h0,w,h,yaw,col,k)=>{W=chunk(x,y,1);board(t,x,y,h0,w,h,yaw,col,k)};
   // smooth ramp: thin steps to stand on, one clean wedge to look at. dir: +x -x +y -y is the way up
   const ramp=(x,y,w,h,H,dir,k,m)=>{const n=Math.ceil(H/.07),X=dir[1]==='x',up=dir[0]==='+';for(let i=0;i<n;i++){const t=(up?i:n-1-i)/n,hh=H*(i+1)/n;X?solid(WX(x+w*t),0,WZ(y),WX(x+w*(t+1/n)),hh,WZ(y+h)):solid(WX(x),0,WZ(y+h*t),WX(x+w),hh,WZ(y+h*(t+1/n)))}W=chunk(x+w/2,y+h/2);const a=WX(x),b=WZ(y),d=WX(x+w),e=WZ(y+h),f=(p,q)=>[p,(X?(p===a)!==up:(q===b)!==up)?H:0,q],A=f(a,b),Bb=f(d,b),C=f(d,e),D=f(a,e),z=p=>[p[0],0,p[2]];W.quad(A,Bb,C,D,k,0,m);for(const[p,r]of[[A,Bb],[Bb,C],[C,D],[D,A]])W.quad(p,r,z(r),z(p),k,0,m)};
@@ -80,7 +82,7 @@ function buildOuter(auto){
   for(let i=0;i<14;i++){const a=i/14*TAU,x=770+Math.cos(a)*60,y=-272+Math.sin(a)*46;W=chunk(x,y,1);W.lathe([[.17,.02],[.17,.05],[.10,.06],[.02,.62],[0,.63]],8,[.9,.28,.06],0,0,[WX(x),0,WZ(y)])}
   for(const[x,y]of[[640,-320],[900,-320],[640,-225],[900,-225]])lampAt(x,y,[.85,.9,1],8);
   // ---- suburbs: houses with gable roofs, drives and hedges
-  const house=(x,y,flip)=>{const k=pick([c(0xb9ad98),c(0x8fa0a3),c(0xa9836a),c(0xc3b8a0),c(0x7f8a70)]),rk=pick([c(0x4a3630),c(0x3c3f47),c(0x5b4438)]);O(x,y,36,26,0,3.1,k,8);W=chunk(x+18,y+13);W.put(mT(WX(x+18),3.1,WZ(y+13)),new Mesh().ext([[-4.5,-.1],[4.5,-.1],[0,2.5]],5.9,.05,rk,8));const f=flip?y-.4:y+26;G(x+15,f,4,.4,.1,2.2,c(0x5b3520),8);for(const a of[4,25])G(x+a,f,7,.4,1,2.2,glass,15);G(x-.4,y+8,.4,7,1,2.2,glass,15);G(x+36,y+8,.4,7,1,2.2,glass,15);G(x+12,flip?y-7:y+26.4,10,6.6,.1,.3,K.con,4);G(x+38,flip?y-24:y,11,50,.1,.135,K.con,4);O(x+26,y+(flip?18:2),3,3,3,6,K.brick,1);if(rr()<.45){W=chunk(x+43,y+6,1);auto(x+43.5,y+10,0,pick([K.red,K.teal,K.white,K.dark,K.blue]))}for(let i=0;i<2;i++)tree(x+rr(-6,6),flip?y+34:y-8,rr(.7,1.1))};
+  const house=(x,y,flip)=>{const k=pick([c(0xb9ad98),c(0x8fa0a3),c(0xa9836a),c(0xc3b8a0),c(0x7f8a70)]),rk=pick([c(0x4a3630),c(0x3c3f47),c(0x5b4438)]);O(x,y,36,26,0,3.1,k,8);W=chunk(x+18,y+13);W.put(mT(WX(x+18),3.1,WZ(y+13)),new Mesh().ext([[-4.5,-.1],[4.5,-.1],[0,2.5]],5.9,.05,rk,8));const f=flip?y-.4:y+26;G(x+15,f,4,.4,.1,2.2,c(0x5b3520),8);for(const a of[4,25])G(x+a,f,7,.4,1,2.2,glass,15);G(x-.4,y+8,.4,7,1,2.2,glass,15);G(x+36,y+8,.4,7,1,2.2,glass,15);G(x+12,flip?y-7:y+26.4,10,6.6,.1,.3,K.con,4);G(x+38,flip?y-24:y,11,50,.1,.135,K.con,4);O(x+26,y+(flip?18:2),3,3,3,6,K.brick,1);W=chunk(x+18,y+13,1);dressHouse(x,y,flip);if(rr()<.45){W=chunk(x+43,y+6,1);auto(x+43.5,y+10,0,pick([K.red,K.teal,K.white,K.dark,K.blue]))}for(let i=0;i<2;i++)tree(x+rr(-6,6),flip?y+34:y-8,rr(.7,1.1))};
   for(const[X,n]of[[-586,3],[-384,3]])for(const Y of[-160,-70,20,82,182,282,384,470,556,624]){if(X===-384&&Y===182)continue;for(let i=0;i<n;i++){const f=(Y===82||Y===282||Y===624)?false:true;if(rr()<.9)house(X+i*(X<-500?56:64),f?Y+26:Y+20,f)}}
   for(const y of[-24,428,524])for(const x of[-592,-390]){fence(x,y+2,x<-500?80:90,.6);fence(x+(x<-500?100:110),y+2,x<-500?68:90,.6)}
   bld(-380,180,60,40,6,c(0x9a5b4d),{plain:1});sign('Westside hall',-350,220.8,4.4,.9,0,'#ffe3d2','#4b2f38');
