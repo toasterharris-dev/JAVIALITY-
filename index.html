@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Javi's Island</title>
+<meta name="claude:search" content="Javi's Island is a multiplayer VR game for up to 21 players: twenty runners cross a long empty field closed in by giant black walls while one sniper shoots from a very tall tower. Runners step on pads that raise giant walls for 15 seconds, treat wounds by hand, drag downed players and reach the light under the tower. Realistic bullet drop, an adjustable scope, blood and ragdolls. Played with a VR headset and two controllers, with a snowy lobby between rounds.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;900&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#fbf4e4;--night:#16211f;--sand:#e9d9b4;--go:#2f8058;--dim:#c9d1c8}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--night);color:var(--ink);font:500 17px/1.45 Rubik,system-ui,sans-serif}
+[hidden]{display:none!important}button,input{font:inherit;color:inherit}:focus-visible{outline:3px solid var(--sand);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body><canvas id="gl"></canvas>
+<style>
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
+main{position:fixed;inset:0;overflow-y:auto;display:flex;flex-direction:column;justify-content:space-between;gap:24px;padding:clamp(20px,4.5vw,56px)}
+h1{margin:0;font-size:clamp(46px,11vw,112px);line-height:.92;font-weight:900;letter-spacing:-.02em;text-shadow:0 2px 24px #16211f88}
+main>div>p{margin:14px 0 0;max-width:34ch;font-size:clamp(17px,2vw,21px);text-shadow:0 1px 10px #16211fcc}
+section{width:min(430px,100%);background:var(--night);padding:20px;display:grid;gap:14px}
+#net{color:var(--dim);font-size:15px}#net::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:#e2b54a;margin-right:9px}#net[data-m=online]::before{background:#5fd39a}
+label{display:block;font-size:15px;color:var(--dim);margin-bottom:6px}input{width:100%;height:50px;border:1px solid #4b625d;background:#0e1715;padding:0 14px;font-size:17px}
+#bVR{min-height:62px;border:0;background:var(--go);font-size:21px;font-weight:700;cursor:pointer}#bVR:hover{background:#37966a}
+#need{background:var(--sand);color:var(--night);padding:12px 14px}#err{color:#ff9b80}#err:empty{display:none}
+</style>
+<main><div><h1>Javi's Island</h1><p>One sniper in the tower. Everyone else has to reach its foot alive.</p></div>
+<section aria-label="Enter the game"><div id="net">Connecting</div>
+<div><label for="name">Your name</label><input type="text" id="name" maxlength="14" placeholder="Player" autocomplete="off"></div>
+<button id="bVR" hidden>Enter VR</button><div id="need">You need a VR headset to play. Open this page in your headset's browser.</div><div id="err" role="alert"></div></section></main>
+<script src="engine.js"></script><script src="core.js"></script><script src="body.js"></script><script src="physics.js"></script><script src="halves.js"></script><script src="vitals.js"></script><script src="gore.js"></script><script src="spill.js"></script><script src="sound.js"></script><script src="map.js"></script><script src="gear.js"></script><script src="net.js"></script><script src="heal.js"></script><script src="hud.js"></script><script src="game.js"></script><script src="hands.js"></script></body></html>

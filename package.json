@@ -1,0 +1,1 @@
+{"name":"javis-island","version":"1.0.0","private":true,"description":"Javi's Island: VR runners against one sniper","main":"server.js","scripts":{"start":"node server.js"},"engines":{"node":">=18"}}

@@ -1,0 +1,29 @@
+'use strict';
+// Lobbies. Three ways to connect, same calls: Claude's live room, your own server (server.js), or tabs of one browser.
+const Net={mode:'starting',list:[],peers:new Map,code:null,pub:false,ch:null,id:null,onList:null,
+  async start(){
+    if(window.claude&&claude.use){const r=await Promise.race([claude.use('room').catch(()=>null),new Promise(f=>setTimeout(()=>f(undefined),9000))]);if(r)return this.room(r);if(r===undefined)claude.use('room').then(async x=>{if(!x)return;const c=this.code,p=this.pub;if(c)await this.leave();this.room(x);if(c)await this.join(c,p)}).catch(()=>{});this.why=r===undefined?'slow':'refused'}
+    let u=window.ISLAND_SERVER||'';try{u=u||localStorage.getItem('island-server')||''}catch(e){}
+    if(!u&&/^http/.test(location.protocol)&&!window.claude)u=location.protocol.replace('http','ws')+'//'+location.host+'/ws';
+    if(u&&await this.ws(u))return;this.tabs()},
+  // Claude's live room. In VR the headset pauses the web page's own animation clock, and the room's
+  // presence moves on that clock. So every update also goes out as a direct message, and the game
+  // loop itself asks who is here. Whichever copy of a player is newer wins.
+  room(r){this.links=[];const link=g=>{const heard=new Map,L={g,cb:null,cur:{},mute:false,last:0,next:0,poll(t){if(t-L.last>45){L.last=t;L.pull()}if(t>L.next){L.next=t+2500;L.say()}},
+      say(){if(L.mute||!Object.keys(L.cur).length)return;g.emit('st',L.cur).catch(e=>{if(e&&e.code==='not_permitted')L.mute=true})},
+      pull(){if(!L.cb)return;const t=performance.now(),out=new Map;for(const p of g.peers())if(p.kind!=='agent')out.set(p.peer,{id:p.peer,me:p.sameTab,d:p.presence||{}});for(const[id,h]of heard){if(t-h.t>9000){heard.delete(id);continue}const o=out.get(id);if(!o)out.set(id,{id,me:false,d:h.d});else if(!o.me){const a=o.d.s,b=h.d&&h.d.s;if(!a||b&&(b.z|0)>=(a.z|0))out.set(id,{id,me:false,d:{...o.d,...h.d}})}}L.cb([...out.values()])}};
+      g.on('st',m=>{if(m.sameTab){Net.id=Net.id||m.peer;return}if(m.data&&typeof m.data==='object'){Net.heard++;if(m.data.bye)heard.set(m.peer,{d:{},t:performance.now()});else heard.set(m.peer,{d:m.data,t:performance.now()})}},()=>{});g.onPeers(()=>L.pull(),()=>this.fail());this.links.push(L);
+      return{set:d=>{L.cur={...L.cur,...d};for(const k in L.cur)if(L.cur[k]===null)delete L.cur[k];g.presence(d).catch(()=>{});if(d.s||'lob'in d){L.next=performance.now()+2500;if(d.s||Object.keys(L.cur).length)L.say();else if(!L.mute)g.emit('st',{bye:1}).catch(()=>{})}},on:f=>{L.cb=f;L.pull()},leave:()=>{if(!L.mute)g.emit('st',{bye:1}).catch(()=>{});this.links=this.links.filter(x=>x!==L);return g.leave().catch(()=>{})}}};
+    this.drv={hall:link(r),join:async code=>link(await r.join('ji-'+code))};this.up('online')},
+  max:21,heard:0,links:[],poll(){const t=performance.now();for(const L of this.links)L.poll(t)},
+  ws(u){return new Promise(ok=>{let s;try{s=new WebSocket(u)}catch(e){return ok(false)}const cb={},rooms={};let id='';const t=setTimeout(()=>{ok(false);s.close()},4000);s.onerror=()=>{clearTimeout(t);ok(false)};s.onclose=()=>{if(id)this.fail()};
+    const chan=n=>({set:d=>s.readyState===1&&s.send(JSON.stringify({r:n,d})),on:f=>{cb[n]=f;const P=rooms[n];if(P)f([...P].map(([i,d])=>({id:i,me:i===id,d})))},leave:()=>{delete cb[n];delete rooms[n];if(s.readyState===1)s.send(JSON.stringify({x:n}))}});
+    s.onmessage=e=>{const m=JSON.parse(e.data);if(m.id){id=m.id;clearTimeout(t);this.drv={hall:chan('hall'),join:async c=>{s.send(JSON.stringify({j:'ji-'+c}));return chan('ji-'+c)}};s.send(JSON.stringify({j:'hall'}));setInterval(()=>s.readyState===1&&s.send('{}'),20000);this.up('online');return ok(true)}if(m.full){this.onFull&&this.onFull();return}if(!m.r)return;const P=rooms[m.r]||(rooms[m.r]=new Map);if(m.all)P.clear();for(const[i,d]of m.u||[])P.set(i,d||{});for(const i of m.x||[])P.delete(i);if(cb[m.r])cb[m.r]([...P].map(([i,d])=>({id:i,me:i===id,d})))}})},
+  tabs(){const id=Math.random().toString(36).slice(2,10),chan=n=>{const b=self.BroadcastChannel?new BroadcastChannel('ji-'+n):{postMessage(){},close(){}},P=new Map;let cur={},f=null;const go=()=>f&&f([{id,me:true,d:cur},...[...P].map(([k,v])=>({id:k,me:false,d:v.d}))]);b.onmessage=e=>{const m=e.data;if(m.bye)P.delete(m.id);else P.set(m.id,{d:m.d,t:Date.now()});go()};const tm=setInterval(()=>{b.postMessage({id,d:cur});for(const[k,v]of P)if(Date.now()-v.t>4000)P.delete(k);go()},900);return{set:d=>{cur={...cur,...d};b.postMessage({id,d:cur});},on:x=>{f=x;go()},leave(){clearInterval(tm);b.postMessage({id,bye:1});b.close()}}};this.drv={hall:chan('hall'),join:async c=>chan(c)};this.up('local')},
+  up(m){this.mode=m;this.drv.hall.on(ps=>{const L={};for(const p of ps){const c=p.d&&p.d.lob;if(typeof c!=='string'||!/^[a-z0-9]{2,12}$/.test(c))continue;(L[c]=L[c]||{code:c,n:0,pub:false}).n++;if(p.d.pub===true)L[c].pub=true}this.list=Object.values(L).sort((a,b)=>b.n-a.n);this.onList&&this.onList()});this.onList&&this.onList()},
+  fail(){this.mode='offline';this.peers.clear();this.onList&&this.onList()},
+  async join(code,pub){await this.leave();if(this.drv){try{this.ch=await this.drv.join(code);this.ch.on(ps=>{const seen=new Set;for(const p of ps){if(p.me){this.id=p.id;continue}seen.add(p.id);this.peers.set(p.id,p.d)}for(const k of this.peers.keys())if(!seen.has(k))this.peers.delete(k)});this.drv.hall.set({lob:code,pub:!!pub})}catch(e){this.ch=null}}this.code=code;this.pub=!!pub;return!!this.ch},
+  async leave(){if(this.ch){const c=this.ch;this.ch=null;this.drv.hall.set({lob:null,pub:null});await c.leave()}this.peers.clear();this.code=null},
+  send(s){if(this.ch)this.ch.set({s})},
+  newCode(){let s='';for(let i=0;i<5;i++)s+=Math.random()*10|0;return s},
+  random(){const o=this.list.filter(l=>l.pub&&l.n<Net.max);return o.length?o[Math.random()*o.length|0].code:null}};
