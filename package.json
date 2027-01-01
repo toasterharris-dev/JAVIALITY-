@@ -1,0 +1,8 @@
+{
+  "name": "javis-skies-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Match server for Javi's Skies",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" }
+}
