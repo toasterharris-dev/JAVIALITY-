@@ -1,1 +1,8 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Javi's Skies server</title><body style="margin:0;min-height:100vh;display:grid;place-content:center;background:#170f13;color:#fff6ec;font:18px system-ui;text-align:center"><h1 style="margin:0">Javi's Skies</h1><p>The match server is awake. Open the game app to fly.</p>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Javi's Skies server</title><body style="margin:0;min-height:100vh;display:grid;place-content:center;background:#170f13;color:#fff6ec;font:18px system-ui;text-align:center;padding:16px"><h1 style="margin:0">Javi's Skies</h1><p id="t" role="status">Checking your connection to the match server</p>
+<script>
+// two pretend players meet in a throwaway match and send each other a message
+const t=document.getElementById('t'),room='check-'+Math.random().toString(36).slice(2,10),u=location.origin.replace('http','ws')+'/ws?room='+room;
+const open=()=>new Promise((ok,no)=>{const w=new WebSocket(u);w.onmessage=e=>{if(JSON.parse(e.data).t==='hi')ok(w)};w.onclose=w.onerror=()=>no()});
+const late=setTimeout(()=>t.textContent='No answer. This network may be blocking the game.',15000);
+(async()=>{try{const a=await open(),b=await open(),s=performance.now();b.onmessage=()=>{clearTimeout(late);t.textContent='It works. Players can meet here. Delay: '+Math.round(performance.now()-s)+' ms';a.onclose=b.onclose=null;a.close();b.close()};a.send('{"check":1}')}catch(e){clearTimeout(late);t.textContent='Could not connect. This network may be blocking the game.'}})();
+</script></body></html>
